@@ -1,0 +1,34 @@
+// Ruang online tanpa akun: dua pos pesan MQTT umum dipakai barengan, jadi kalau satu mati yang lain jalan.
+// Yang dikirim cuma nama panggilan, gaya, tim, dan pilihan jurus. Semua yang masuk dianggap nggak dipercaya dan disaring di game.js.
+function bikinRuang(opsi) {
+  const POS_PESAN = (opsi && opsi.pos) || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], TOPIK = 'juragan-demit/v2/' + ((opsi && opsi.ruang) || 'lobi'), enc = new TextEncoder(), dec = new TextDecoder();
+  const aku = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 11), isi = {}, orang = new Map(), dengar = [], sambungan = []; let no = Date.now(), nyala = false, rencana = 0;
+  const panjang = n => { const o = []; do { let b = n & 127; n >>= 7; if (n) b |= 128; o.push(b); } while (n); return o; }, teks = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; }, paket = (k, b) => new Uint8Array([k, ...panjang(b.length), ...b]);
+  const daftar = () => [{ peer: aku, sameTab: true, isMe: true, kind: 'viewer', presence: { ...isi } }, ...[...orang.values()].map(o => ({ peer: o.p, sameTab: false, isMe: false, kind: 'viewer', presence: o.d }))];
+  const kabarin = () => { const P = daftar(); dengar.forEach(f => f({ peers: P })); };
+  const hidup = () => { const n = sambungan.some(w => w.siap); if (n !== nyala) { nyala = n; konek.forEach(f => f(n)); } }, konek = [];
+  const kirim = o => { const b = [...teks(TOPIK), ...enc.encode(JSON.stringify(o))], p = paket(0x30, b); sambungan.forEach(w => { if (w.siap && w.ws.readyState === 1) w.ws.send(p); }); };
+  const siar = h => kirim({ p: aku, q: ++no, d: isi, ...(h ? { h: 1 } : {}) });
+  function terima(s) {
+    let o; if (s.length > 4000) return; try { o = JSON.parse(s); } catch (e) { return; } if (!o || typeof o.p !== 'string' || !/^[0-9a-z]{6,14}$/.test(o.p) || o.p === aku) return; const a = orang.get(o.p);
+    if (o.x) { if (orang.delete(o.p)) kabarin(); return; } if (!Number.isFinite(o.q) || !o.d || typeof o.d !== 'object' || (a && o.q <= a.q)) return; if (!a && orang.size >= 60) return;
+    const d = {}; for (const k of ['n', 'g', 't', 's', 'ke', 'tk', 'dg', 'lg', 'ny']) { const v = o.d[k]; if (typeof v === 'number' || (typeof v === 'string' && v.length < 2500)) d[k] = v; }
+    const sama = a && JSON.stringify(a.d) === JSON.stringify(d); orang.set(o.p, { p: o.p, q: o.q, d, t: Date.now() }); if (o.h && !rencana) rencana = setTimeout(() => { rencana = 0; siar(); }, 150 + Math.random() * 500); if (!sama) kabarin();
+  }
+  function buka(u, w) {
+    let ws; try { ws = new WebSocket(u, 'mqtt'); } catch (e) { return; } w.ws = ws; w.siap = false; ws.binaryType = 'arraybuffer'; let sisa = new Uint8Array(0);
+    ws.onopen = () => { const id = 'jd' + aku + Math.floor(Math.random() * 99), b = [...teks('MQTT'), 4, 0x06, 0, 40, ...teks(id), ...teks(TOPIK), ...teks(JSON.stringify({ p: aku, x: 1 }))]; ws.send(paket(0x10, b)); };
+    ws.onmessage = e => {
+      const n = new Uint8Array(e.data), g = new Uint8Array(sisa.length + n.length); g.set(sisa); g.set(n, sisa.length); let i = 0;
+      while (i < g.length) { let j = i + 1, L = 0, m = 1, b; do { if (j >= g.length) { sisa = g.slice(i); return; } b = g[j++]; L += (b & 127) * m; m *= 128; } while (b & 128 && m < 3e8); if (j + L > g.length) { sisa = g.slice(i); return; } const k = g[i] >> 4;
+        if (k === 2) { if (g[j + 1] === 0) { ws.send(paket(0x82, [0, 1, ...teks(TOPIK), 0])); } else ws.close(); } else if (k === 9) { w.siap = true; w.ulang = 0; hidup(); siar(1); }
+        else if (k === 3) { const t = (g[j] << 8) | g[j + 1]; terima(dec.decode(g.subarray(j + 2 + t, j + L))); } i = j + L; } sisa = new Uint8Array(0);
+    };
+    ws.onclose = () => { w.siap = false; hidup(); w.ulang = Math.min(30, (w.ulang || 1) * 2); setTimeout(() => buka(u, w), w.ulang * 1000); }; ws.onerror = () => { };
+  }
+  POS_PESAN.forEach(u => { const w = { siap: false }; sambungan.push(w); buka(u, w); });
+  setInterval(() => { if (nyala) siar(); const t = Date.now(); let b = false; for (const [k, o] of orang) if (t - o.t > 16000) { orang.delete(k); b = true; } if (b) kabarin(); }, 5000);
+  setInterval(() => sambungan.forEach(w => w.siap && w.ws.readyState === 1 && w.ws.send(new Uint8Array([0xc0, 0]))), 20000);
+  addEventListener('pagehide', () => kirim({ p: aku, x: 1 })); addEventListener('pageshow', e => { if (e.persisted) siar(1); });
+  return { onPeers(f) { dengar.push(f); f({ peers: daftar() }); }, onConnection(f) { konek.push(f); f(nyala); }, peers: daftar, presence(o) { for (const k in o) { if (o[k] === null || o[k] === undefined) delete isi[k]; else isi[k] = o[k]; } siar(); return Promise.resolve(); } };
+}

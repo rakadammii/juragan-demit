@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Juragan Demit</title>
+<meta name="claude:search" content="Game petualangan 3D di browser: jalan-jalan keliling Jakarta mini, ketemu 200 setan lokal kayak tuyul, pocong, dan kuntilanak, lawan pakai jurus tujuh elemen, lalu disedot ke kendi buat dipelihara dan naik level. Ada juragan di 12 wilayah dan duel PVP 1 lawan 1. A monster-catching creature collector RPG set in Jakarta, realistic 3D, in Indonesian.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="description" content="Game 3D gratis di browser: keliling Jakarta, lawan dan tangkep 200 setan lokal pakai kendi, naikin levelnya, terus duel PVP lawan temen.">
+<meta name="theme-color" content="#cf2430">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M24 8h16v8l-3 4c12 3 17 12 17 20 0 11-9 18-22 18S10 51 10 40c0-8 5-17 17-20l-3-4z' fill='%23b9532c'/%3E%3Ccircle cx='24' cy='38' r='5' fill='%23fff'/%3E%3Ccircle cx='40' cy='38' r='5' fill='%23fff'/%3E%3Ccircle cx='25' cy='39' r='2'/%3E%3Ccircle cx='39' cy='39' r='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="judul">
+<canvas id="layar"></canvas>
+<div id="label"></div>
+
+<section id="judul">
+  <header class="spanduk"><h1 id="logo" aria-label="Juragan Demit"></h1><p>Nangkep setan keliling Jakarta, modal kendi</p></header>
+  <div class="mulai">
+    <div id="baru">
+      <label for="nama">Nama juragan</label>
+      <input id="nama" maxlength="14" autocomplete="off" placeholder="Misal: Ucup">
+      <div id="gaya" role="radiogroup" aria-label="Pilih karakter"></div>
+    </div>
+    <button id="main" class="besar" disabled>Lagi manggil setan…</button>
+    <div class="duo"><button id="kestudio" class="tipis">Lihat Studio 3D</button><button id="ulang" class="tipis" hidden>Mulai dari nol</button></div>
+  </div>
+</section>
+
+<section id="hud">
+  <button id="petamini" aria-label="Buka peta besar"><canvas id="mini"></canvas><i>U</i></button>
+  <div id="atas">
+    <div><small id="jam">19.00</small><b id="tempat">Manggarai</b></div>
+    <div id="misi"><small id="misit">Misi</small><span id="arah"><i></i><em id="jarak"></em></span></div>
+    <div><small>Duit</small><b id="duit">0</b></div>
+  </div>
+  <nav id="menu">
+    <button data-p="tim">Tim</button><button data-p="buku">Buku</button><button data-p="tas">Tas</button><button data-p="peta">Peta</button><button data-p="pvp">PVP</button><button data-p="opsi">Opsi</button>
+  </nav>
+  <div id="joy"><i></i></div>
+  <button id="motor" class="bulat kecil">Ojek</button>
+  <button id="aksi" class="bulat" hidden>Ngobrol</button>
+</section>
+
+<section id="duel" hidden>
+  <div class="kartu lawan" id="k1"></div>
+  <div class="kartu kita" id="k0"></div>
+  <div id="bawah"><p id="kata" aria-live="polite"></p><div id="pilih"></div></div>
+</section>
+
+<section id="studio" hidden>
+  <header><b id="stn"></b><button id="stx">Tutup</button></header>
+  <div id="stp"><div id="stg"></div><p id="stk"></p><div id="stm"></div><div id="stc"></div></div>
+</section>
+
+<div id="tarik" hidden><p id="mantra"></p><div class="meter"><b></b><i></i></div><button id="tarikb" class="besar">Tarik!</button></div>
+<div id="dialog" hidden><div><b id="dn"></b><p id="dt"></p><div id="dp"></div></div></div>
+<div id="panel" hidden><div class="isi"><header><h2 id="pj"></h2><button id="tutup" aria-label="Tutup">Tutup</button></header><div id="pb"></div></div></div>
+<div id="kabar" aria-live="polite"></div>
+<div id="tirai"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="data.js"></script>
+<script src="realis.js"></script>
+<script src="models.js"></script>
+<script src="manusia.js"></script>
+<script src="world.js"></script>
+<script src="duel.js"></script>
+<script src="online.js"></script>
+<script src="studio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
