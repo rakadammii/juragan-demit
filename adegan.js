@@ -78,7 +78,7 @@ async function berubah(t, langsung) {
   t.i = b; t.hp = Math.max(t.hp > 0 ? 1 : 0, Math.round(B.max * Math.min(1, t.hp / A.max))); S.lihat[b] = S.punya[b] = 1; catat('ubah'); simpan();
   $('un').textContent = `Jadi ${e.n}!`; $('ut').textContent = e.d; $('us').replaceChildren(elm('span', 'el', `Bentuk ${G.indexOf(b) + 1} dari ${G.length}`), ...[['Tenaga', 'max'], ['Serangan', 'atk'], ['Pertahanan', 'def'], ['Kecepatan', 'spd']].map(([n, k]) => elm('span', B[k] > A[k] ? 'naik' : '', `${n} ${A[k]} → ${B[k]}`))); $('us').firstChild.style.background = c;
   await tunggu(.7); $('uok').hidden = false; await new Promise(r => $('uok').onclick = () => { BUNYI.main('klik'); $('uok').hidden = true; r(); });
-  await tirai(async () => { ADG.remove(UBH.m, UBH.n); UBH = null; $('ubah').hidden = true; LIAR.forEach(q => q.m.visible = true); kamu.visible = true; document.body.classList.remove('sibuk', 'adegan'); mode = 'jalan'; kebal = 3; KAM.position.set(POS.x + Math.sin(yaw) * 7, 4, POS.z + Math.cos(yaw) * 7); });
+  await tirai(async () => { ADG.remove(UBH.m, UBH.n); UBH = null; $('ubah').hidden = true; LIAR.forEach(q => q.m.visible = true); munculWarga(); kamu.visible = true; document.body.classList.remove('sibuk', 'adegan'); mode = 'jalan'; kebal = 3; KAM.position.set(POS.x + Math.sin(yaw) * 7, 4, POS.z + Math.cos(yaw) * 7); });
   if (e.jadi >= 0) kabar(`${e.n} masih bisa berubah sekali lagi di Lv ${e.evo}!`);
 }
 function adeganUbah(dt) { // kamera muter pelan, dua siluet gantian makin cepet
