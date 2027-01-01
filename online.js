@@ -1,7 +1,7 @@
 // Ruang online tanpa akun: dua pos pesan MQTT umum dipakai barengan, jadi kalau satu mati yang lain jalan.
 // Yang dikirim cuma nama panggilan, gaya, tim, dan pilihan jurus. Semua yang masuk dianggap nggak dipercaya dan disaring di game.js.
 function bikinRuang(opsi) {
-  const POS_PESAN = (opsi && opsi.pos) || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], TOPIK = 'juragan-demit/v2/' + ((opsi && opsi.ruang) || 'lobi'), enc = new TextEncoder(), dec = new TextDecoder();
+  const POS_PESAN = (opsi && opsi.pos) || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'], TOPIK = 'juragan-demit/v3/' + ((opsi && opsi.ruang) || 'lobi'), enc = new TextEncoder(), dec = new TextDecoder();
   const aku = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 11), isi = {}, orang = new Map(), dengar = [], sambungan = []; let no = Date.now(), nyala = false, rencana = 0;
   const panjang = n => { const o = []; do { let b = n & 127; n >>= 7; if (n) b |= 128; o.push(b); } while (n); return o; }, teks = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; }, paket = (k, b) => new Uint8Array([k, ...panjang(b.length), ...b]);
   const daftar = () => [{ peer: aku, sameTab: true, isMe: true, kind: 'viewer', presence: { ...isi } }, ...[...orang.values()].map(o => ({ peer: o.p, sameTab: false, isMe: false, kind: 'viewer', presence: o.d }))];
