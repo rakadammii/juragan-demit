@@ -41,7 +41,7 @@ addEventListener('pointerdown', () => BUNYI.mulai(), { passive: true });
 
 // ---------- PANGGUNG ----------
 const R3 = new THREE.WebGLRenderer({ canvas: $('layar'), antialias: false, powerPreference: 'high-performance' }); R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.PCFSoftShadowMap;
-const ADG = new THREE.Scene(), KAM = new THREE.PerspectiveCamera(55, 1, .25, 235); let rasio = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt((HP ? 8e5 : 1.5e6) / (innerWidth * innerHeight || 1))); PMR = new THREE.PMREMGenerator(R3);
+const ADG = new THREE.Scene(), KAM = new THREE.PerspectiveCamera(55, 1, .25, 300); let rasio = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt((HP ? 8e5 : 1.5e6) / (innerWidth * innerHeight || 1))); PMR = new THREE.PMREMGenerator(R3);
 function ukur() { const w = innerWidth || 800, h = innerHeight || 600; R3.setPixelRatio(rasio); R3.setSize(w, h, false); KAM.aspect = w / h; KAM.fov = w < h ? 66 : 52; KAM.updateProjectionMatrix(); LENSA.ukur(R3); } addEventListener('resize', ukur); ukur();
 let waktu = 0, mode = 'judul', langit, kamu, motor, naikMotor = false; const POS = V3(108, 0, 84); let arahK = PI / 2, yaw = -PI / 2, pit = .36, dekat = 7.5;
 
