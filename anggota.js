@@ -31,7 +31,7 @@ const gayaku = () => gayaDari(S.rupa) || GAYA[S.gaya] || GAYA[0];
 function fotoOrang(cv, g, px) { const o = kasarin(HP ? 1.5 : 1.2, () => buatOrang(g)); gerakOrang(o, 0, 0); o.position.y = -1.08; FOTO(cv, o, .7, -.3, px || 180); }
 function bukaDandan() {
   const a = angkaRupa(S.rupa) || angkaRupa(RUPA_AWAL[S.gaya] || RUPA_AWAL[0]), c = elm('canvas'), kiri = elm('div', 'cermin'), kanan = elm('div'), w = elm('div', 'dandan'); let jam = 0;
-  const ganti = () => { S.rupa = a.join('-'); const r = putarD ? putarD.r : -.3; putarD = { c, o: kasarin(HP ? 1.5 : 1.2, () => buatOrang(gayaku())), r, t: 2 }; };
+  const ganti = () => { if (!c.isConnected) return; S.rupa = a.join('-'); const r = putarD ? putarD.r : -.3; putarD = { c, o: kasarin(HP ? 1.5 : 1.2, () => buatOrang(gayaku())), r, t: 2 }; };
   DANDAN.forEach((D0, i) => { const r = elm('div', D0.w ? 'pilw' : 'pilt'); D0.o.forEach((q, v) => { const L = Array.isArray(q), ok = !L || !q[2] || q[2]() || q[2] === undefined, nm = D0.w ? (L ? q[1] : 'Warna ' + (v + 1)) : q[0], b = elm('button', ok ? '' : 'kunci', D0.w ? '' : q[0]); if (D0.w) { b.style.background = L ? q[0] : q; b.setAttribute('aria-label', D0.n + ', ' + nm); } if (!ok) b.append(elm('small', '', q[3])); b.setAttribute('aria-pressed', a[i] === v); b.onclick = () => { if (!ok) { kabar('Masih dikunci. Syaratnya: ' + q[3].toLowerCase() + '.'); return; } BUNYI.main('klik'); a[i] = v;[...r.children].forEach((x, k) => x.setAttribute('aria-pressed', k === v)); clearTimeout(jam); jam = setTimeout(ganti, 30); }; r.append(b); }); kanan.append(elm('h3', '', D0.n), r); });
   const acak = tmb('Acak', () => { DANDAN.forEach((q, i) => { const P = q.o.map((x, v) => v).filter(v => { const x = q.o[v]; return !Array.isArray(x) || !x[2] || x[2](); }); a[i] = undi(P); [...kanan.querySelectorAll('.pilw,.pilt')[i].children].forEach((x, k) => x.setAttribute('aria-pressed', k === a[i])); }); ganti(); }, 'b'), jadi = tmb('Pakai', () => { tutup(); bukaPos('anggota'); });
   kiri.append(c, (() => { const r = elm('div', 'baris'); r.append(acak, jadi); return r; })()); w.append(kiri, kanan); panel('Dandanin juragan', w); ganti(); tutupCb = () => { S.rupa = a.join('-'); simpan(); pakaiKarakter(); kamu.position.copy(POS); siarkan(); };
@@ -46,12 +46,12 @@ const MISI = [
   { k: 'wilayah', n: 3, t: () => 'Mampir ke 3 wilayah' }, { k: 'level', n: 3, t: () => 'Naikin 3 level setan' }, { k: 'kombo', n: 4, t: () => 'Menang 4 kali beruntun tanpa kalah' }, { k: 'pvp', n: 1, t: () => 'Main PVP online sekali' }, { k: 'elemen', n: 1, t: e => `Tangkep 1 setan elemen ${ELEMEN[e].n}` },
 ];
 function misiHari(t) { const r = rngDari('misi' + t), P = [...MISI], L = []; const EL = [...new Set(DEMIT.filter(d => d.r === 1 && d.area < 2).map(d => d.el))], el = EL[Math.floor(r() * EL.length)]; while (L.length < 3) { const m = P.splice(Math.floor(r() * P.length), 1)[0]; L.push({ ...m, el, teks: m.t(el) }); } return L; }
-function gantiHari() { const t = hariIni(); if (S.hari.t === t) return; if (S.hari.p && ON.room && ON.room.titip) ON.room.titip(`papan/${S.hari.t}/${S.id}`, null); S.hari = hariKosong(); PAPAN.clear(); if (ON.room && ON.room.langgan) langganPapan(); }
+function gantiHari() { const t = hariIni(); if (S.hari.t === t) return; if (S.hari.p && ON.room && ON.room.titip) ON.room.titip(`papan/${S.hari.t}/${S.id}`, null); S.hari = hariKosong(); if (wilTadi >= 0) { S.hari.m.w = [wilTadi]; S.hari.m.wilayah = 1; } PAPAN.clear(); if (ON.room && ON.room.langgan) langganPapan(); }
 function catat(k, x) { // dipanggil dari game.js tiap ada kejadian
   if (!S.nama) return; gantiHari(); const H = S.hari, m = H.m; x = x || {};
   if (k === 'kalah') { if (H.b > 2) kabar(`Kombo ${H.b} kali putus!`); H.b = 0; simpan(); return; }
   if (k === 'wilayah') { const a = Array.isArray(m.w) ? m.w : m.w = []; if (!a.includes(x.i)) a.push(x.i); m.wilayah = a.length; titik(); return; }
-  m[k] = (m[k] || 0) + 1; if (k === 'tangkep' && x.el) m['el_' + x.el] = 1; if (k === 'tangkep' || k === 'menang' || k === 'tanding') { H.b++; m.kombo = Math.max(m.kombo || 0, H.b); if (H.b >= 3) setTimeout(() => kabar(`Kombo ${H.b}! Poin dikali ${kali().toFixed(1).replace('.', ',')}`), 300); }
+  m[k] = (m[k] || 0) + 1; if (k === 'tangkep' && x.el) m['el_' + x.el] = 1; if (k === 'tangkep' || k === 'menang' || k === 'tanding') { H.b++; m.kombo = Math.max(m.kombo || 0, H.b); if (H.b === 3 || H.b % 5 === 0) setTimeout(() => kabar(`Kombo ${H.b}! Poin dikali ${kali().toFixed(1).replace('.', ',')}`), 300); }
   if (NILAI[k]) tambahPoin(Math.round((NILAI[k] + (x.baru ? 30 : 0)) * kali())); if (k === 'tangkep') laporAjakan(); titik();
 }
 const kali = () => 1 + Math.min(10, Math.max(0, S.hari.b - 1)) * .1; let jamPapan = 0;
@@ -77,7 +77,7 @@ const HADIAH_AJAK = [[1, 'Kendi Keramat', () => { S.tas.keramat++; }], [3, 'Baju
 function laporAjakan() { if (!S.dari || Object.keys(S.punya).length < 2 || S.kabari > 7 || !ON.room || !ON.room.titip) return; S.kabari++; ON.room.titip(`ajak/${S.dari}/${S.id}`, { n: S.nama }); simpan(); }
 function terimaAjakan(id, d) { if (!POLA_ID.test(id) || id === S.id || !d || S.ajak[id] || jmlAjak() >= 50 || !S.nama) return; S.ajak[id] = bersihNama(d.n); S.uang += 200; S.tas.kuning += 2; const n = jmlAjak(), h = HADIAH_AJAK.find(q => q[0] === n); if (h) h[2](); catat('ajak'); BUNYI.main('dapet'); kabar(`${S.ajak[id]} gabung lewat link lu! Dapet Rp200rb sama 2 Kendi Kuningan.`); if (h) setTimeout(() => kabar(`Ajakan ke-${n}: ${h[1]} kebuka!`), 1500); ON.room.titip(`ajak/${S.id}/${id}`, null); simpan(); segarkanPos('ajak'); }
 const linkAjak = () => LINK() + '?ajak=' + S.id, teksAjak = () => `Gua ${S.nama}, ${gelarku()[1]} di Juragan Demit. Udah pelihara ${Object.keys(S.punya).length} setan Jakarta. Lu berani? Daftar dari sini, langsung dapet bonus kendi: ${linkAjak()}`;
-function keWA() { const w = window.open('https://wa.me/?text=' + encodeURIComponent(teksAjak()), '_blank', 'noopener'); if (!w) salin(teksAjak()); }
+function keWA() { const w = window.open('https://wa.me/?text=' + encodeURIComponent(teksAjak()), '_blank'); if (w) w.opener = null; else salin(teksAjak()); }
 
 // ---------- KARTU ANGGOTA ----------
 function gambarKartu(c) { // 1080 x 1350, pas buat feed Instagram
@@ -113,7 +113,7 @@ function bukaPos(t, diem) {
 
 // ---------- TUTORIAL ----------
 // Nggak pakai urutan kaku: tiap saat dilihat pemainnya lagi di mana, baru dikasih petunjuk yang pas.
-let tutJalan = 0, tutKamera = 0, tutXZ = null, tutYaw = null, tutTim = 0, tutT = 0, tutKunci = '', sorotan = null;
+let nantiAbsen = 0, tutJalan = 0, tutKamera = 0, tutXZ = null, tutYaw = null, tutTim = 0, tutT = 0, tutKunci = '', sorotan = null;
 const HPAN = () => matchMedia('(pointer:coarse)').matches || innerWidth < 768, tombolDuel = f => [...document.querySelectorAll('#pilih button')].find(b => !b.disabled && f(b.textContent));
 function tutorKini() {
   const hp = HPAN(); if (S.tut >= 9 || !S.nama) return null;
@@ -127,6 +127,7 @@ function tutorKini() {
   return tutTim ? null : [7, 'Dapet satu!', 'Buka Tim buat liat peliharaan lu.', document.querySelector('#menu [data-p=tim]')];
 }
 function tutorTik(dt) {
+  if (nantiAbsen && mode === 'jalan') { nantiAbsen = 0; cekAbsen(); }
   if (S.tut >= 9) { if (tutKunci) { tutKunci = ''; $('tutor').hidden = true; if (sorotan) { sorotan.classList.remove('sorot'); sorotan = null; } } return; }
   if (mode === 'jalan' && !S.tim.length) { if (tutXZ) tutJalan += Math.min(1, Math.hypot(POS.x - tutXZ[0], POS.z - tutXZ[1])); tutXZ = [POS.x, POS.z]; if (tutYaw !== null && waktu - seretT < .1) tutKamera += Math.min(.5, Math.abs(yaw - tutYaw)); tutYaw = yaw; }
   if (mode === 'panel' && $('pj').textContent === 'Tim' && Object.keys(S.punya).length > 1) tutTim = 1; if ((tutT -= dt) > 0) return; tutT = .12; if (mode === 'jalan' && tutTim && Object.keys(S.punya).length > 1) { lulusTutor(); return; }
@@ -135,8 +136,8 @@ function tutorTik(dt) {
 function setanLatihan() { // satu setan jinak yang selalu ada di deket situ, khusus latihan nangkep
   if (LIAR.some(q => q.latih && Math.hypot(q.x - POS.x, q.z - POS.z) < 30)) return; [...LIAR].forEach(buang); const id = DEMIT.findIndex(d => d.n === 'Tikus Rel'); for (let i = 0; i < 24; i++) { const a = yaw + PI + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .5, x = POS.x + Math.sin(a) * 10, z = POS.z + Math.cos(a) * 10; if (penuh(x, z, 1.3)) continue; const m = kasarin(1.6, () => buatDemit(id)); m.position.set(x, 0, z); m.scale.setScalar(.01); ADG.add(m); LIAR.push({ m, id, lv: 2, x, z, tx: x, tz: z, t: 3, ry: a + PI, u: 0, sifat: 'santai', latih: 1 }); percik(V3(x, .6, z), ['#ffffff', '#ffd21f'], 14, { g: 0, v: 1.5 }); return; }
 }
-async function lulusTutor() { S.tut = 9; S.tas.kendi += 2; S.tas.kopi++; simpan(); laporAjakan(); BUNYI.main('dapet'); tutorTik(1); if (await dialog('Lulus! Lu resmi jadi anggota', `Nomor anggota lu JD-${S.id}. Oleh-olehnya 2 kendi sama 1 kopi. Tiap hari ada misi, absen, sama papan juragan di tombol Misi. Kalau tim lu tepar, ngopi di warung, gratis.`, [['Liat kartu anggota', 1], ['Lanjut main', 0, 1]])) { await new Promise(r => { bukaPos('anggota'); tutupCb = r; }); } cekAbsen(); }
-function lewatTutor() { S.tut = 9; simpan(); tutorTik(1); kabar('Tutorial dilewatin. Kalau bingung, buka Opsi terus Cara main.'); }
+async function lulusTutor() { S.tut = 9; S.tas.kendi += 2; S.tas.kopi++; simpan(); laporAjakan(); BUNYI.main('dapet'); tutorTik(1); if (await dialog('Lulus! Lu resmi jadi anggota', `Nomor anggota lu JD-${S.id}. Oleh-olehnya 2 kendi sama 1 kopi. Tiap hari ada misi, absen, sama papan juragan di tombol Misi. Kalau tim lu tepar, ngopi di warung, gratis.`, [['Liat kartu anggota', 1], ['Lanjut main', 0, 1]])) bukaPos('anggota'); nantiAbsen = 1; }
+function lewatTutor() { S.tut = 9; simpan(); tutorTik(1); kabar('Tutorial dilewatin. Kalau bingung, buka Opsi terus Cara main.'); nantiAbsen = 1; }
 function caraMain() { const L = elm('div', 'cara'); [['Jalan', 'HP: geser lingkaran kiri, usap layar buat muter kamera. Laptop: WASD atau panah, geser mouse buat kamera, E buat ngobrol, M buat ojek.'], ['Cari arah', 'Panah merah di atas sama titik merah di peta kecil selalu nunjuk tujuan berikutnya.'], ['Lemesin', 'Tabrak setan liar, pilih Jurus. Yang ada tulisan "ampuh" paling sakit.'], ['Sedot', 'Kalau tenaganya tinggal dikit, lempar kendi. Pencet Tarik pas jarumnya di ijo.'], ['Rawat', 'Tim tepar? Ngopi di warung, gratis. Setan yang sering duel naik level dan bisa berubah bentuk.'], ['Cari stempel', 'Kalahin juragan di tiap wilayah. Makin jauh dari Manggarai, setannya makin kuat.'], ['Balik tiap hari', 'Di tombol Misi ada tiga misi harian, absen, sama papan juragan hari ini.'], ['Ajak temen', 'Kirim link ajakan lu. Dia dapet bonus, lu juga.']].forEach(([a, b]) => { const d = elm('div'); d.append(elm('b', '', a), elm('p', '', b)); L.append(d); }); panel('Cara main', L); }
 
 // ---------- DAFTAR & MASUK ----------

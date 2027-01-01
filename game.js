@@ -104,12 +104,12 @@ const lvTim = () => S.tim.reduce((a, t) => Math.max(a, t.lv), 0), serem = lv => 
 function buang(q) { ADG.remove(q.m); LIAR.splice(LIAR.indexOf(q), 1); }
 
 // ---------- INPUT ----------
-const TBL = {}, JOY = { id: null, x: 0, y: 0 }; let seret = null;
+const TBL = {}, JOY = { id: null, x: 0, y: 0 }; let seret = null, lepasJoy = null;
 addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; TBL[e.key.toLowerCase()] = 1; if (mode === 'jalan' && !e.repeat) { if (e.key === ' ' || e.key.toLowerCase() === 'e') { e.preventDefault(); if (aksiKini) aksiKini.f(); } if (e.key.toLowerCase() === 'm') $('motor').click(); } if (e.key === 'Escape' && !$('panel').hidden) $('tutup').click(); if (!$('tarik').hidden && e.key === ' ') { e.preventDefault(); $('tarikb').click(); } });
 addEventListener('keyup', e => { delete TBL[e.key.toLowerCase()]; }); addEventListener('blur', () => { for (const k in TBL) delete TBL[k]; });
 { const J = $('joy'), n = J.firstElementChild, g = e => { const r = J.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 46, y = (e.clientY - r.top - r.height / 2) / 46; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } JOY.x = x; JOY.y = y; n.style.transform = `translate(${x * 42}px,${y * 42}px)`; }, h = () => { JOY.id = null; JOY.x = JOY.y = 0; n.style.transform = ''; };
-  J.addEventListener('pointerdown', e => { JOY.id = e.pointerId; J.setPointerCapture(e.pointerId); g(e); }); J.addEventListener('pointermove', e => { if (e.pointerId === JOY.id) g(e); }); J.addEventListener('pointerup', h); J.addEventListener('pointercancel', h);
-  const C = $('layar'); C.addEventListener('pointerdown', e => { if (mode === 'duel') { cepat = true; return; } seret = { id: e.pointerId, x: e.clientX, y: e.clientY }; }); addEventListener('pointermove', e => { if (!seret || seret.id !== e.pointerId || mode !== 'jalan') return; yaw -= (e.clientX - seret.x) * .0062; pit = jepit(pit + (e.clientY - seret.y) * .004, .1, 1.05); seret.x = e.clientX; seret.y = e.clientY; seretT = waktu; }); addEventListener('pointerup', () => seret = null); C.addEventListener('wheel', e => { if (mode === 'jalan') dekat = jepit(dekat + Math.sign(e.deltaY) * .7, 4, 13); }, { passive: true }); }
+  J.addEventListener('pointerdown', e => { JOY.id = e.pointerId; J.setPointerCapture(e.pointerId); g(e); }); J.addEventListener('pointermove', e => { if (e.pointerId === JOY.id) g(e); }); const hl = e => { if (e.pointerId === JOY.id) h(); }; addEventListener('pointerup', hl); addEventListener('pointercancel', hl); J.addEventListener('lostpointercapture', hl); addEventListener('blur', h); lepasJoy = h;
+  const C = $('layar'); C.addEventListener('pointerdown', e => { if (mode === 'duel') { cepat = true; return; } seret = { id: e.pointerId, x: e.clientX, y: e.clientY }; }); addEventListener('pointermove', e => { if (!seret || seret.id !== e.pointerId || mode !== 'jalan') return; yaw -= (e.clientX - seret.x) * .0062; pit = jepit(pit + (e.clientY - seret.y) * .004, .1, 1.05); seret.x = e.clientX; seret.y = e.clientY; seretT = waktu; }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (seret && seret.id === e.pointerId) seret = null; }); C.addEventListener('wheel', e => { if (mode === 'jalan') dekat = jepit(dekat + Math.sign(e.deltaY) * .7, 4, 13); }, { passive: true }); }
 let seretT = -9, vJalan = 0, tSimpan = 0, tMuncul = 0, tHud = 0;
 
 // ---------- JALAN-JALAN ----------
@@ -123,7 +123,7 @@ function langkah(dt) {
   const T = V3(POS.x + dx * r, 1.5 + dy * r, POS.z + dz * r); KAM.position.lerp(T, Math.min(1, dt * 11)); KAM.lookAt(POS.x, 1.55, POS.z);
 }
 let jatah = 0; function hidupin(dt) { jatah = 1;
-  tMuncul -= dt; if (tMuncul < 0 && S.tim.length && S.tut > 8) { tMuncul = .7; munculin(); } kebal -= dt;
+  tMuncul -= dt; if (tMuncul < 0 && S.tim.length && (S.tut > 8 || Object.keys(S.punya).length > 1)) { tMuncul = .7; munculin(); } kebal -= dt;
   for (const q of [...LIAR]) {
     const dx = POS.x - q.x, dz = POS.z - q.z, d = Math.hypot(dx, dz); if (d > 62) { buang(q); continue; } q.u = Math.min(1, q.u + dt * 2.5); q.t -= dt; let v = 1.1, ka = 0;
     if (d < 11 && kebal < 0 && q.sifat === 'galak' && !serem(q.lv)) { q.tx = POS.x; q.tz = POS.z; v = 3.5; ka = 1; } else if (d < 8 && q.sifat === 'kabur') { q.tx = q.x - dx * 2; q.tz = q.z - dz * 2; v = 3.2; } else if (q.t < 0) { q.t = 2 + Math.random() * 4; const a = Math.random() * 6.28; q.tx = q.x + Math.sin(a) * 5; q.tz = q.z + Math.cos(a) * 5; }
@@ -382,7 +382,7 @@ function detak(dt) {
   if (mode === 'studio') { studioGerak(dt); return; } if (kob && mode === 'jalan') { kob = null; kamu.visible = true; }
   if (mode === 'judul') pamer(); else if (mode === 'dialog' && bicara && bicara.m) kameraNgobrol(dt); else if (mode === 'duel' && D && D.p.length) kameraDuel(dt); else if (mode === 'ubah' && UBH) adeganUbah(dt); else if (mode === 'jalan') { S.jam = (S.jam + dt * 24 / 720) % 24; langkah(dt); hidupin(dt); if ((tHud -= dt) < 0) { tHud = .2; hud(); } if (++nMini % 3 === 0) gambarMini(); if ((tSimpan -= dt) < 0) { tSimpan = 6; S.x = POS.x; S.z = POS.z; simpan(); } }
   const pus = mode === 'duel' ? (D && D.lihat) || POS : mode === 'judul' ? V3(0, 0, 50) : mode === 'ubah' && UBH ? UBH.p : POS; if (mode !== 'panel') gerakKota(dt, waktu, mode === 'jalan' ? POS : V3(999, 0, pus.z)); if (mode === 'duel' || mode === 'judul' || mode === 'ubah') for (const k of DUNIA.dinamis) if (Math.hypot(k.g.position.x - pus.x, k.g.position.z - pus.z) < 21) k.g.visible = false; langit(S.jam, V3(pus.x, 0, pus.z)); sapuLabel();
-  tutorTik(dt); if (putarD && putarD.o) { putarD.t -= dt; if (putarD.t < 0) putarD.r += dt * .7; gerakOrang(putarD.o, waktu, 0); putarD.o.position.y = -.17; FOTO(putarD.c, putarD.o, 1.52, putarD.r, 440); } else if (putarD) { putarD.t -= dt; if (putarD.t < 0) putarD.r += dt * .7; gerakDemit(putarD.m, waktu, false); FOTO(putarD.c, putarD.m, putarD.m.userData.foto, putarD.r, 440); } cicilFoto();
+  if (mode !== 'jalan' && JOY.id !== null) lepasJoy(); tutorTik(dt); if (putarD && putarD.o) { putarD.t -= dt; if (putarD.t < 0) putarD.r += dt * .7; gerakOrang(putarD.o, waktu, 0); putarD.o.position.y = -.17; FOTO(putarD.c, putarD.o, 1.52, putarD.r, 440); } else if (putarD) { putarD.t -= dt; if (putarD.t < 0) putarD.r += dt * .7; gerakDemit(putarD.m, waktu, false); FOTO(putarD.c, putarD.m, putarD.m.userData.foto, putarD.r, 440); } cicilFoto();
 }
 let wFokus = 0;
 function potret() { // fokus lensa: judul & duel latarnya ngeblur, jalan-jalan cuma yang jauh
